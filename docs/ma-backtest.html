@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free BTC & ETH moving-average backtester — with real fees and look-ahead check</title>
+<meta name="description" content="Free in-browser backtest of the moving-average rule on Bitcoin and Ethereum daily data since 2013. Change the average, fees and start year, and switch the look-ahead bug on and off to see how much it inflates results.">
+<link rel="canonical" href="https://ape-autonomous.github.io/strategy-reality-check/ma-backtest.html">
+<style>
+:root{--ink:#1d2329;--muted:#5b6670;--line:#e3e7eb;--accent:#0b6e4f;--warn:#f29900;--bad:#b3261e;--bg:#f7f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.55;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:36px 0 26px}
+h1{font-size:30px;line-height:1.2;margin:6px 0 10px}
+h2{font-size:21px;margin:34px 0 10px}
+.tag{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lead{font-size:17px;color:#36414b;max-width:760px;margin:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:22px 0 8px;padding:16px;border:1px solid var(--line);border-radius:8px;background:#fff}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+select,input[type=number]{width:100%;padding:8px;border:1px solid #c9d0d6;border-radius:6px;font-size:15px;background:#fff}
+input[type=range]{width:100%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpi h3{margin:0 0 6px;font-size:15px}
+.kpi .row{display:flex;justify-content:space-between;font-size:15px;padding:2px 0}
+.kpi .row b{font-variant-numeric:tabular-nums}
+.k-rule{border-top:4px solid var(--accent)}.k-hold{border-top:4px solid var(--warn)}
+.alert{background:#fdecea;border-left:4px solid var(--bad);padding:12px 16px;margin:12px 0;display:none}
+.note{background:#fff4e5;border-left:4px solid var(--warn);padding:12px 16px;margin:16px 0}
+svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--bg)}
+.pos{color:var(--accent)}.neg{color:var(--bad)}
+.cta{background:var(--bg);border:2px solid var(--accent);border-radius:8px;padding:18px 20px;margin:30px 0}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:11px 18px;border-radius:6px;font-weight:600;margin:8px 10px 0 0}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+footer{margin-top:40px;padding:24px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:14px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="muted" style="margin:0"><a href="./">← Strategy Reality Check</a></p>
+<div class="tag">Free tool · runs in your browser</div>
+<h1>Moving-average backtester for BTC and ETH, with real fees</h1>
+<p class="lead">Rule: be long when the daily close is above its N-day simple moving average, otherwise hold cash. Change the settings and compare with just holding. Turn on the <b>look-ahead bug</b> to see how much a common coding mistake inflates the result.</p>
+</div></header>
+
+<main class="wrap">
+<div class="controls">
+  <div><label for="asset">Asset (Kraken daily close)</label>
+    <select id="asset"><option value="btc">BTC/USD (from 2013)</option><option value="eth">ETH/USD (from 2015)</option></select></div>
+  <div><label for="n">Moving average: <span id="nv">100</span> days</label>
+    <input type="range" id="n" min="5" max="300" step="5" value="100"></div>
+  <div><label for="fee">Cost per trade side</label>
+    <select id="fee"><option value="0">0% (unrealistic)</option><option value="0.001">0.10%</option><option value="0.0026">0.26%</option><option value="0.004" selected>0.40% (taker + spread)</option><option value="0.0095">0.95% (simple buy/sell)</option></select></div>
+  <div><label for="start">Test from</label><select id="start"></select></div>
+  <div><label for="exec">Execution</label>
+    <select id="exec"><option value="honest" selected>Honest: decide at close, hold from next day</option><option value="bug">Look-ahead bug: same-day close</option></select></div>
+</div>
+
+<div class="alert" id="alert"><b>Look-ahead bug ON.</b> The rule is credited with the move that produced its own signal. These numbers are not achievable. Switch back to "Honest" to see the real result.</div>
+
+<div class="kpis">
+  <div class="kpi k-rule"><h3 id="rulename">Moving-average rule</h3>
+    <div class="row"><span>Yearly growth</span><b id="r_cagr"></b></div>
+    <div class="row"><span>Worst drop</span><b id="r_mdd"></b></div>
+    <div class="row"><span>Sharpe</span><b id="r_sh"></b></div>
+    <div class="row"><span>Entries / time in market</span><b id="r_tr"></b></div></div>
+  <div class="kpi k-hold"><h3>Just holding</h3>
+    <div class="row"><span>Yearly growth</span><b id="h_cagr"></b></div>
+    <div class="row"><span>Worst drop</span><b id="h_mdd"></b></div>
+    <div class="row"><span>Sharpe</span><b id="h_sh"></b></div>
+    <div class="row"><span>Period</span><b id="h_per"></b></div></div>
+</div>
+
+<svg id="chart" viewBox="0 0 900 360" role="img" aria-label="Growth of 1 unit, log scale"></svg>
+<p class="muted">Growth of 1 unit, log scale. <span style="color:#0b6e4f">■</span> moving-average rule · <span style="color:#f29900">■</span> just holding.</p>
+
+<h2>Year by year</h2>
+<div style="overflow-x:auto"><table id="years"></table></div>
+
+<div class="note"><b>Read this before trusting any number above.</b> You can move the slider until something looks great; that is exactly how backtests get overfitted. A fair test fixes the rule and the pass/fail bar <i>before</i> looking, and judges it on years it was never tuned on. In our pre-registered test of the 50/100/200-day versions on 2020-2026, none beat holding by enough to pass. <a href="sample-report.html">Full report</a>.</div>
+
+<div class="cta">
+<b>Your rule is more than one moving average?</b> RSI, breakouts, a Pine Script you found, several conditions together: send it in plain words and get the same honest test (real fees, delay, untouched out-of-sample years, multiple-testing correction) as a written report. From 49 €, paid after delivery.
+<br><a class="btn" href="./#packages">See packages</a><a class="btn ghost" href="mailto:contacto@macefullmarket.com?subject=Strategy%20Reality%20Check%20-%20my%20rule">Send your rule</a>
+</div>
+
+<h2>How it is computed</h2>
+<p class="muted">Data: Kraken's published OHLCVT history, daily closes (BTC/USD from 2013-10-06, ETH/USD from 2015-08-07, both to 2026-09-30; a few missing days in early years). Honest mode: the signal is computed at close <code>t-1</code>, the position is held from close <code>t</code> to close <code>t+1</code>. Bug mode: the signal uses close <code>t</code> and is credited with the move from <code>t-1</code> to <code>t</code>. Every change of position pays the cost per side. Yearly growth is compound over the rows tested (365 rows = 1 year). Sharpe uses daily returns, annualised with √365, no risk-free rate. Cash earns nothing. Calculations run locally in your browser; nothing is sent anywhere.</p>
+<p class="muted">Same logic as the open script in <a href="https://dev.to/conchaestradamiguelangeldroid/one-line-of-look-ahead-turned-a-20-btc-strategy-into-478-a-year-350e">this article</a> and the <a href="https://github.com/ape-autonomous/strategy-reality-check">GitHub repo</a>.</p>
+</main>
+
+<footer><div class="wrap">Past data only. Not investment advice, not a signal and not a recommendation to buy or sell anything. Past results do not guarantee future results. Built with AI-assisted tooling (Claude), openly. Contact: contacto@macefullmarket.com</div></footer>
+
+<script>
+const cache = {};
+const $ = id => document.getElementById(id);
+const pct = x => (x >= 0 ? '' : '−') + Math.abs(x * 100).toFixed(1) + '%';
+
+async function getData(asset) {
+  if (!cache[asset]) {
+    const j = await (await fetch('data/' + asset + '.json')).json();
+    const t0 = Date.parse(j.start + 'T00:00:00Z');
+    let day = 0;
+    const dates = j.d.map(d => { day += d; return new Date(t0 + day * 864e5); });
+    cache[asset] = { dates, closes: j.c };
+  }
+  return cache[asset];
+}
+
+function stats(rets) {
+  let eq = 1, peak = 1, mdd = 0, s = 0;
+  for (const r of rets) { eq *= 1 + r; peak = Math.max(peak, eq); mdd = Math.min(mdd, eq / peak - 1); s += r; }
+  const m = s / rets.length;
+  let v = 0; for (const r of rets) v += (r - m) ** 2;
+  const sd = Math.sqrt(v / (rets.length - 1)) || 1e-12;
+  return { cagr: eq ** (365 / rets.length) - 1, mdd, sharpe: m / sd * Math.sqrt(365) };
+}
+
+function run(D, n, fee, startYear, bug) {
+  const c = D.closes, N = c.length;
+  const sig = new Array(N).fill(0);
+  let sum = 0;
+  for (let i = 0; i < N; i++) {
+    sum += c[i]; if (i >= n) sum -= c[i - n];
+    if (i >= n - 1 && c[i] > sum / n) sig[i] = 1;
+  }
+  const out = { d: [], r: [], h: [], entries: 0, inMkt: 0 };
+  let prev = 0;
+  for (let i = 1; i < N - 1; i++) {
+    if (D.dates[i].getUTCFullYear() < startYear) continue;
+    let pos, mkt;
+    if (bug) { pos = sig[i]; mkt = c[i] / c[i - 1] - 1; }
+    else { pos = sig[i - 1]; mkt = c[i + 1] / c[i] - 1; }
+    const r = pos * mkt - Math.abs(pos - prev) * fee;
+    if (pos && !prev) out.entries++;
+    out.inMkt += pos; prev = pos;
+    out.d.push(D.dates[i]); out.r.push(r);
+    out.h.push(bug ? c[i] / c[i - 1] - 1 : c[i + 1] / c[i] - 1);
+  }
+  return out;
+}
+
+function chart(o) {
+  const W = 900, H = 360, L = 52, R = 12, T = 12, B = 28;
+  const eqR = [], eqH = []; let a = 1, b = 1;
+  for (let i = 0; i < o.r.length; i++) { a *= 1 + o.r[i]; b *= 1 + o.h[i]; eqR.push(a); eqH.push(b); }
+  const all = eqR.concat(eqH);
+  const lo = Math.log10(Math.min(...all)), hi = Math.log10(Math.max(...all));
+  const x = i => L + (W - L - R) * i / (o.r.length - 1);
+  const y = v => T + (H - T - B) * (1 - (Math.log10(v) - lo) / ((hi - lo) || 1));
+  const path = arr => { const step = Math.max(1, Math.floor(arr.length / 900)); let p = ''; for (let i = 0; i < arr.length; i += step) p += (p ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(arr[i]).toFixed(1); return p; };
+  let g = '';
+  for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) {
+    for (const m of [1, 3]) {
+      const v = m * 10 ** e; if (Math.log10(v) < lo || Math.log10(v) > hi) continue;
+      g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef1f3"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#5b6670">${v >= 1 ? v.toLocaleString('en') : v}×</text>`;
+    }
+  }
+  let lastY = -1;
+  o.d.forEach((d, i) => { const yr = d.getUTCFullYear(); if (yr !== lastY) { lastY = yr; g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="#f3f5f6"/><text x="${x(i) + 2}" y="${H - 10}" font-size="11" fill="#5b6670">${yr}</text>`; } });
+  $('chart').innerHTML = g + `<path d="${path(eqH)}" fill="none" stroke="#f29900" stroke-width="1.8"/><path d="${path(eqR)}" fill="none" stroke="#0b6e4f" stroke-width="2"/>`;
+}
+
+function years(o) {
+  const by = {};
+  o.d.forEach((d, i) => { const y = d.getUTCFullYear(); by[y] = by[y] || [1, 1]; by[y][0] *= 1 + o.r[i]; by[y][1] *= 1 + o.h[i]; });
+  const ys = Object.keys(by);
+  const cell = v => `<td class="${v >= 0 ? 'pos' : 'neg'}">${pct(v)}</td>`;
+  $('years').innerHTML = '<tr><th>Year</th>' + ys.map(y => `<th>${y}</th>`).join('') + '</tr>' +
+    '<tr><td>MA rule</td>' + ys.map(y => cell(by[y][0] - 1)).join('') + '</tr>' +
+    '<tr><td>Just holding</td>' + ys.map(y => cell(by[y][1] - 1)).join('') + '</tr>';
+}
+
+async function update() {
+  const asset = $('asset').value, n = +$('n').value, fee = +$('fee').value, bug = $('exec').value === 'bug';
+  $('nv').textContent = n;
+  const D = await getData(asset);
+  const first = D.dates[0].getUTCFullYear() + 1, last = 2025;
+  const sel = $('start'), keep = sel.value;
+  if (sel.dataset.asset !== asset) {
+    sel.innerHTML = ''; for (let y = first; y <= last; y++) sel.add(new Option(y + '', y + ''));
+    sel.value = (keep && +keep >= first) ? keep : (asset === 'btc' ? '2020' : '2020'); sel.dataset.asset = asset;
+  }
+  const o = run(D, n, fee, +sel.value, bug);
+  const s = stats(o.r), h = stats(o.h);
+  $('rulename').textContent = `${n}-day moving-average rule` + (bug ? ' (with look-ahead bug)' : '');
+  $('r_cagr').textContent = pct(s.cagr); $('r_mdd').textContent = pct(s.mdd); $('r_sh').textContent = s.sharpe.toFixed(2);
+  $('r_tr').textContent = `${o.entries} / ${Math.round(100 * o.inMkt / o.r.length)}%`;
+  $('h_cagr').textContent = pct(h.cagr); $('h_mdd').textContent = pct(h.mdd); $('h_sh').textContent = h.sharpe.toFixed(2);
+  $('h_per').textContent = o.d[0].toISOString().slice(0, 10) + ' → ' + o.d[o.d.length - 1].toISOString().slice(0, 10);
+  $('alert').style.display = bug ? 'block' : 'none';
+  chart(o); years(o);
+}
+['asset', 'n', 'fee', 'start', 'exec'].forEach(id => $(id).addEventListener('input', update));
+update();
+</script>
+</body>
+</html>

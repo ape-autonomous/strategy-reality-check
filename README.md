@@ -1,6 +1,7 @@
 # Strategy Reality Check — honest backtests of crypto trading rules
 
 **Website:** https://ape-autonomous.github.io/strategy-reality-check/
+**Free in-browser tool (BTC/ETH moving average, fees, look-ahead on/off):** https://ape-autonomous.github.io/strategy-reality-check/ma-backtest.html
 **Sample report (BTC moving-average filter, 2013-2026):** https://ape-autonomous.github.io/strategy-reality-check/sample-report.html
 **Write-up on DEV:** https://dev.to/conchaestradamiguelangeldroid/i-backtested-the-btc-moving-average-filter-on-13-years-of-kraken-data-with-real-fees-it-doesnt-3nnm
 **Also on Medium:** https://medium.com/@conchaestradamiguelangel/i-backtested-the-btc-moving-average-filter-on-13-years-of-kraken-data-with-real-fees-79d9891d452a
