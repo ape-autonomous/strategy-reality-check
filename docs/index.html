@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Reality Check — independent backtest of your trading rule</title>
+<meta name="description" content="Independent backtest of your crypto trading rule on up to 13 years of exchange data, real fees and a pass/fail bar fixed before looking at results. From 49 €. Not investment advice.">
+<link rel="canonical" href="https://ape-autonomous.github.io/strategy-reality-check/">
+<style>
+:root{--ink:#1d2329;--muted:#5b6670;--line:#e3e7eb;--accent:#0b6e4f;--warn:#f29900;--bg:#f7f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.55;background:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:56px 0 40px}
+.tag{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:34px;line-height:1.2;margin:10px 0 14px}
+h2{font-size:22px;margin:44px 0 12px}
+.lead{font-size:18px;color:#36414b;max-width:720px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;margin:8px 10px 0 0}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:#fff}
+.card h3{margin:0 0 4px;font-size:18px}
+.price{font-size:28px;font-weight:700;margin:6px 0}
+.card ul{padding-left:18px;margin:8px 0 0}
+.card.featured{border:2px solid var(--accent)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 0 10px 46px;position:relative;border-bottom:1px solid var(--line)}
+.steps li:before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:32px;font-weight:700}
+.note{background:#fff4e5;border-left:4px solid var(--warn);padding:14px 18px;margin:18px 0}
+.not{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px 20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--bg)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+footer{margin-top:56px;padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="tag">Strategy Reality Check</div>
+  <h1>Find out if your trading rule survives real data — before you risk real money.</h1>
+  <p class="lead">Send me your rule in plain English or Pine Script. I test it on up to 13 years of exchange data, with real fees,
+  a 1-day execution delay and a pass/fail bar fixed <b>before</b> I look at the results. You get a clear verdict and the weak
+  points that could make the numbers lie.</p>
+  <a class="btn" href="sample-report.html">See a full sample report</a>
+  <a class="btn ghost" href="mailto:contacto@macefullmarket.com?subject=Strategy%20Reality%20Check%20-%20my%20rule">Send your rule</a>
+  <p class="muted">Most rules fail this test. Knowing that before you trade is the point.</p>
+ </div>
+</header>
+
+<main class="wrap">
+ <h2>Why most backtests look better than reality</h2>
+ <div class="grid">
+  <div class="card"><h3>Fees are ignored</h3>A rule that trades often can lose 1–2% per round trip. Many backtests count 0%.</div>
+  <div class="card"><h3>Same data to tune and to judge</h3>If the parameters were picked on the data you test on, the result is optimistic by construction.</div>
+  <div class="card"><h3>Perfect fills</h3>Buying at the same close that produced the signal is not possible in real life. I add a 1-day delay.</div>
+  <div class="card"><h3>Luck looks like skill</h3>Try enough variants and one will look great. I correct for the number of variants tested.</div>
+ </div>
+
+ <h2>What you get</h2>
+ <ul>
+  <li><b>A verdict:</b> PASSES or DOES NOT PASS, against criteria agreed with you before the test runs.</li>
+  <li><b>Return, Sharpe ratio, max drawdown and number of trades</b>, in-sample and out-of-sample, compared with simply holding the asset.</li>
+  <li><b>Equity curve and year-by-year table</b>, so you can see which years carry the result.</li>
+  <li><b>A cost stress test</b> (your exchange's fee and a worse one).</li>
+  <li><b>Limitations section:</b> what this test cannot tell you.</li>
+ </ul>
+ <p>The <a href="sample-report.html">sample report</a> tests a well-known BTC trend filter on Kraken data from 2013 to 2026.
+ It does <b>not</b> pass — and the report explains exactly why.</p>
+
+ <h2>Packages</h2>
+ <div class="grid">
+  <div class="card">
+   <h3>Basic</h3><div class="price">49 €</div>
+   <div class="muted">Delivered in 3 days</div>
+   <ul><li>1 rule, 1 asset</li><li>Daily candles</li><li>Real fees of 1 exchange</li><li>Report like the sample</li></ul>
+  </div>
+  <div class="card featured">
+   <h3>Standard</h3><div class="price">129 €</div>
+   <div class="muted">Delivered in 4 days</div>
+   <ul><li>1 rule on up to 3 assets</li><li>2 fee scenarios</li><li>Parameter variants, all reported</li><li>Year-by-year breakdown</li></ul>
+  </div>
+  <div class="card">
+   <h3>Pro</h3><div class="price">290 €</div>
+   <div class="muted">Delivered in 6 days</div>
+   <ul><li>Up to 3 rules</li><li>1h or 4h candles</li><li>Multiple-testing correction</li><li>Python code to re-run the test yourself</li></ul>
+  </div>
+ </div>
+
+ <h2>How it works</h2>
+ <ol class="steps">
+  <li><b>Email your rule</b> to <a href="mailto:contacto@macefullmarket.com?subject=Strategy%20Reality%20Check%20-%20my%20rule">contacto@macefullmarket.com</a>:
+   entry, exit and position size; asset(s); timeframe; the exchange you would use. Pine Script is fine.</li>
+  <li><b>Within 24 hours</b> I confirm the scope, the package and the pass/fail criteria — or tell you honestly if the rule cannot be tested well.</li>
+  <li><b>I run the test</b> and deliver the report (HTML/PDF) within the package's time.</li>
+  <li><b>You pay after delivery</b>, by bank transfer against an invoice. Nothing to pay up front.</li>
+ </ol>
+
+ <h2>What this is not</h2>
+ <div class="not">
+  <ul>
+   <li>Not investment advice, and not a recommendation to buy, sell or hold anything.</li>
+   <li>No signals, indicators or strategies of my own are sold. I only test the rule <b>you</b> bring.</li>
+   <li>I never manage money, place orders or ask for exchange keys or passwords.</li>
+   <li>No promised returns. Past data does not guarantee future results; a rule that passes can still lose money.</li>
+  </ul>
+ </div>
+
+ <h2>Questions</h2>
+ <details><summary>Which markets and data?</summary>
+  <p>Crypto spot pairs, mainly from Kraken's official historical data (BTC from 2013, ETH and others from later dates). Other exchanges' public data on request.</p></details>
+ <details><summary>My rule is in TradingView Pine Script. Is that OK?</summary>
+  <p>Yes. I translate it and send you the plain-English version to confirm before testing, so we test exactly what you mean.</p></details>
+ <details><summary>What if the rule passes?</summary>
+  <p>Then you know it survived an honest test on past data. It is still not a guarantee; the report lists what could still go wrong.</p></details>
+ <details><summary>Do you keep or share my rule?</summary>
+  <p>No. Your rule and results are used only for your report and are not published or reused.</p></details>
+ <details><summary>Is AI involved?</summary>
+  <p>Yes, openly. The testing engine and reports are built with AI-assisted tooling; the method and the pass/fail criteria are fixed and written down before each test.</p></details>
+
+ <div class="note"><b>Ready?</b> Email your rule to
+  <a href="mailto:contacto@macefullmarket.com?subject=Strategy%20Reality%20Check%20-%20my%20rule">contacto@macefullmarket.com</a>.
+  You get the scope and criteria within 24 hours, and you pay only after delivery.</div>
+</main>
+
+<footer>
+ <div class="wrap">
+  Strategy Reality Check · technical and statistical testing of trading rules supplied by the client.
+  Not investment advice, not signals, no fund management. Trading crypto-assets carries a high risk of loss.
+  Built with AI-assisted tooling.
+ </div>
+</footer>
+</body>
+</html>
