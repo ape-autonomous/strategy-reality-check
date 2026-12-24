@@ -3,6 +3,8 @@
 **Website:** https://ape-autonomous.github.io/strategy-reality-check/
 **Sample report (BTC moving-average filter, 2013-2026):** https://ape-autonomous.github.io/strategy-reality-check/sample-report.html
 **Write-up on DEV:** https://dev.to/conchaestradamiguelangeldroid/i-backtested-the-btc-moving-average-filter-on-13-years-of-kraken-data-with-real-fees-it-doesnt-3nnm
+**Also on Medium:** https://medium.com/@conchaestradamiguelangel/i-backtested-the-btc-moving-average-filter-on-13-years-of-kraken-data-with-real-fees-79d9891d452a
+**Results dataset (BTC & ETH, CSV):** https://huggingface.co/datasets/hydraboa/btc-moving-average-backtest-2013-2026
 
 Most backtests look better than reality because they ignore fees, tune and judge on the same data, and assume perfect fills. This service tests a trading rule **you** bring, using:
 
