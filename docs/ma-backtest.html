@@ -86,11 +86,6 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px}
 
 <div class="note"><b>Read this before trusting any number above.</b> You can move the slider until something looks great; that is exactly how backtests get overfitted. A fair test fixes the rule and the pass/fail bar <i>before</i> looking, and judges it on years it was never tuned on. In our pre-registered test of the 50/100/200-day versions on 2020-2026, none beat holding by enough to pass. <a href="sample-report.html">Full report</a>.</div>
 
-<div class="cta">
-<b>Your rule is more than one moving average?</b> RSI, breakouts, a Pine Script you found, several conditions together: send it in plain words and get the same honest test (real fees, delay, untouched out-of-sample years, multiple-testing correction) as a written report. From 49 €, paid after delivery.
-<br><a class="btn" href="./#packages">See packages</a><a class="btn ghost" href="mailto:contacto@macefullmarket.com?subject=Strategy%20Reality%20Check%20-%20my%20rule">Send your rule</a>
-</div>
-
 <h2>How it is computed</h2>
 <p class="muted">Data: Kraken's published OHLCVT history, daily closes (BTC/USD from 2013-10-06, ETH/USD from 2015-08-07, both to 2026-09-30; a few missing days in early years). Honest mode: the signal is computed at close <code>t-1</code>, the position is held from close <code>t</code> to close <code>t+1</code>. Bug mode: the signal uses close <code>t</code> and is credited with the move from <code>t-1</code> to <code>t</code>. Every change of position pays the cost per side. Yearly growth is compound over the rows tested (365 rows = 1 year). Sharpe uses daily returns, annualised with √365, no risk-free rate. Cash earns nothing. Calculations run locally in your browser; nothing is sent anywhere.</p>
 <p class="muted">Same logic as the open script in <a href="https://dev.to/conchaestradamiguelangeldroid/one-line-of-look-ahead-turned-a-20-btc-strategy-into-478-a-year-350e">this article</a> and the <a href="https://github.com/ape-autonomous/strategy-reality-check">GitHub repo</a>.</p>
